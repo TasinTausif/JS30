@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Speech Synthesis</title>
+  <link href='https://fonts.googleapis.com/css?family=Pacifico' rel='stylesheet' type='text/css'>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="https://fav.farm/🔥" />
+</head>
+<body>
+
+    <div class="voiceinator">
+
+      <h1>The Voiceinator 5000</h1>
+
+      <select name="voice" id="voices">
+        <option value="">Select A Voice</option>
+      </select>
+
+      <label for="rate">Rate:</label>
+      <input name="rate" type="range" min="0" max="3" value="1" step="0.1">
+
+      <label for="pitch">Pitch:</label>
+
+      <input name="pitch" type="range" min="0" max="2" step="0.1">
+      <textarea name="text">Hello! I love JavaScript 👍</textarea>
+      <button id="stop">Stop!</button>
+      <button id="speak">Speak</button>
+
+    </div>
+
+<script>
+  //Key difference between speechSynthesis and SpeechSynthesisUtterance are, 1st one can read any text to speech with speak, pause, cancel and resume method. Whereas 2nd one works for small texts but has large variant of methods
+  const msg = new SpeechSynthesisUtterance();
+  let voices = [];
+  const voicesDropdown = document.querySelector('[name="voice"]');
+  const options = document.querySelectorAll('[type="range"], [name="text"]');//Getting those data only that matches one of these conditions
+  const speakButton = document.querySelector('#speak');
+  const stopButton = document.querySelector('#stop');
+
+  msg.text = document.querySelector("[name='text']").value;//Assigning text in the SpeechSynthesisUtterance method
+
+  function populateVoice(){
+    voices = this.getVoices();
+    voicesDropdown.innerHTML = voices.map(voice =>
+      `<option value="${voice.name}">${voice.name} (${voice.lang}) </option>`
+    ).join('');
+  }
+
+  function setVoice(){
+    msg.voice = voices.find(voice => voice.name === this.value);//Assigning voice in the SpeechSynthesisUtterance method
+    toggle();
+  }
+
+  function toggle(startOver = true){
+    speechSynthesis.cancel();
+    if(startOver){
+      speechSynthesis.speak(msg);
+    }
+  }
+
+  function setOption(){
+    msg[this.name] = this.value;
+    toggle();
+  }
+
+  options.forEach(option => {
+    option.addEventListener('change', setOption);
+  })
+
+  //At the beginning, speechSynthesis might not load voice data. Whenever it'll load data/update the list, the voiceChanged event will trigger
+  speechSynthesis.addEventListener('voiceschanged', populateVoice);
+  voicesDropdown.addEventListener('change', setVoice);
+  speakButton.addEventListener('click', toggle);
+  
+  //If we need to pass an argument in the function from eventListener, we need to use the following two methods. We cannot directly pass the value as argument
+  // stopButton.addEventListener('click', toggle.bind(null, false));//Bind creates a new func and passes the argument
+  stopButton.addEventListener('click', () => {toggle(false)});
+</script>
+
+</body>
+</html>
